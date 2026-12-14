@@ -1,0 +1,91 @@
+# Spike watchlist and settings. Edit freely; the worker reloads this file on start.
+
+polling:
+  interval_seconds: 75          # Buy It Now poll; keep 60-90
+  jitter_seconds: 10            # random +/- so requests are not perfectly regular
+  auction_every_n_polls: 2      # auction check runs every Nth poll (saves calls)
+  daily_call_limit: 5000        # your eBay app's Browse limit
+  daily_call_safety: 0.9        # stop polling at 90% of the limit
+  max_listing_age_minutes: 60   # ignore BIN listings older than this (avoids a flood on first start)
+
+ebay:
+  marketplace: EBAY_GB
+  location_country: GB
+  page_size: 200
+
+deals:
+  min_discount_pct: 15          # flag when total cost is >= this % below median
+  auction_ending_within_minutes: 30
+
+fees:
+  selling_fee_pct: 12.8         # eBay final value fee on resale
+  selling_fee_fixed: 0.30
+  resale_postage: 15.00         # what you'd pay to post it on
+
+fair_value:
+  window_days: 14               # rolling window for observed prices
+  min_samples: 8                # observed listings needed before they count
+  seed_weight: 0.5              # blend: seed*w + observed*(1-w) once min_samples is met
+
+scam:
+  big_discount_pct: 35
+  low_feedback_below: 10
+  points:
+    big_discount: 2
+    low_feedback: 2
+    new_account: 1              # feedback score of 0 (Browse API does not expose account age)
+    collection_only: 1
+    risky_text: 2
+  levels:                       # score >= value
+    medium: 2
+    high: 4
+  risky_phrases:
+    - whatsapp
+    - bank transfer
+    - paypal friends
+    - friends and family
+    - text me
+    - contact me on
+    - outside ebay
+
+# Phrases that reject a listing outright (case-insensitive, matched as phrases)
+exclude_phrases:
+  - box only
+  - empty box
+  - faulty
+  - for parts
+  - laptop
+  - wanted
+  - photo of
+  - spares or repair
+  - not working
+
+# Each group is one eBay search per poll, so adding models does not cost extra calls.
+groups:
+  gpu:
+    category_ids: ["27386"]     # Graphics/Video Cards
+    models:
+      - key: rtx5090
+        label: RTX 5090
+        enabled: true
+        patterns: ['\b(?:rtx\s*)?5090\b']
+        reject_patterns: ['\b5090\s*d\b', 'water\s*block', 'backplate']
+        seed_median: {used: 1980, new: 2300, refurb: 1850}
+      - key: rtx5080
+        label: RTX 5080
+        enabled: false          # Phase 2
+        patterns: ['\b(?:rtx\s*)?5080\b']
+        reject_patterns: ['water\s*block']
+        seed_median: {used: 850, new: 1000, refurb: 800}
+      - key: rtx5070ti
+        label: RTX 5070 Ti
+        enabled: false          # Phase 2
+        patterns: ['\b(?:rtx\s*)?5070\s*ti\b']
+        reject_patterns: ['water\s*block']
+        seed_median: {used: 600, new: 730, refurb: 570}
+      - key: rtx4090
+        label: RTX 4090
+        enabled: false          # Phase 2
+        patterns: ['\b(?:rtx\s*)?4090\b']
+        reject_patterns: ['\b4090\s*d\b', 'water\s*block']
+        seed_median: {used: 1500, new: 1800, refurb: 1400}
